@@ -1,6 +1,6 @@
 import unittest
 
-from checker import check
+from checker import check, missing_required_facts
 
 
 REFERENCE = "Support is available by email. Refunds are allowed within 30 days of purchase. Digital items are not refundable."
@@ -22,6 +22,13 @@ class CheckerExamples(unittest.TestCase):
     def test_contradiction(self):
         result = check(REFERENCE, "Digital items are refundable.")[0]
         self.assertEqual(result.verdict, "contradicted")
+
+    def test_missing_required_fact(self):
+        missing = missing_required_facts(
+            "Support is available by email.",
+            ["Support is available by email.", "Refunds are allowed within 30 days."],
+        )
+        self.assertEqual(missing, ["Refunds are allowed within 30 days."])
 
 
 if __name__ == "__main__":

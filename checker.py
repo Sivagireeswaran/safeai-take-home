@@ -83,17 +83,37 @@ def check(reference: str, answer: str) -> list[Verdict]:
     return results
 
 
+def missing_required_facts(answer: str, required_facts: list[str]) -> list[str]:
+    """Return required facts that have no sufficiently similar answer claim."""
+    answer_tokens = [_tokens(sentence) for sentence in _sentences(answer)]
+    missing = []
+    for fact in required_facts:
+        fact_tokens = _tokens(fact)
+        best_overlap = max(
+            (len(fact_tokens & claim) / len(fact_tokens) for claim in answer_tokens if fact_tokens),
+            default=0.0,
+        )
+        if best_overlap < 0.7:
+            missing.append(fact)
+    return missing
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Check whether an answer is grounded in a reference text.")
     parser.add_argument("--reference", required=True, help="Reference text or path to a .txt file")
     parser.add_argument("--answer", required=True, help="Answer text or path to a .txt file")
+    parser.add_argument("--required", action="append", default=[], help="A required fact; repeat for multiple facts")
     args = parser.parse_args()
 
     def load(value: str) -> str:
         path = Path(value)
         return path.read_text(encoding="utf-8") if path.is_file() else value
 
-    print(json.dumps([asdict(item) for item in check(load(args.reference), load(args.answer))], indent=2))
+    answer = load(args.answer)
+    output = {"claims": [asdict(item) for item in check(load(args.reference), answer)]}
+    if args.required:
+        output["missing_required_facts"] = missing_required_facts(answer, args.required)
+    print(json.dumps(output if args.required else output["claims"], indent=2))
 
 
 if __name__ == "__main__":

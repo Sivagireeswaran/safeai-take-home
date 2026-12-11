@@ -10,6 +10,12 @@ Requires Python 3.10+ and no dependencies.
 python checker.py --reference "Support is available by email. Refunds are allowed within 30 days." --answer "Refunds are allowed within 30 days."
 ```
 
+Required facts can be supplied by repeating `--required`; the JSON output then also includes `missing_required_facts`:
+
+```bash
+python checker.py --reference reference.txt --answer answer.txt --required "Refunds are allowed within 30 days."
+```
+
 The arguments can also be paths to UTF-8 `.txt` files. Output is JSON, one object per answer sentence.
 
 ## Test it
